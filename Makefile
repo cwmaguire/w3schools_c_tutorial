@@ -10,11 +10,24 @@ programs := $(patsubst %.c,%,$(sources))
 gtk4_cflags := $(shell pkg-config --cflags gtk4)
 gtk4_libs := $(shell pkg-config --libs gtk4)
 
+gtk_ := $(patsubst %.c,%,$(wildcard *gtk*.c))
+
 all: $(programs)
 
 # target-dependent variables: set these when 33_gtk is being resolved
-33_gtk: CPPFLAGS += $(gtk4_cflags)
-33_gtk: LDLIBS += $(gtk4_libs)
+$(gtk_): CPPFLAGS += $(gtk4_cflags)
+$(gtk_): LDLIBS += $(gtk4_libs)
+
+# all_c := $(wildcard *.c)
+# words := a bc de apple
+
+#34_gtk_hello_world:
+#	@echo foo
+#34_gtk_hello_world:
+#	@echo $(all_c)
+#	@echo $(gtk_)
+#	@echo $(filter a%, $(words))
+#	@echo foo
 
 28_b: 28_b.o 28_a.o
 	$(CC) $(CFLAGS) $^ -o $@
