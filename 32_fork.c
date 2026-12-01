@@ -7,18 +7,6 @@
 #include <sys/times.h>
 #include <sys/wait.h>
 
-/*
-  /usr/include/unistd.h
-
-  Clone the calling process, creating an exact copy.
-  Return -1 for errors, 0 to the new process,
-  and the process ID of the new process to the old process.
-
-  extern __pid_t fork (void) __THROWNL;
-
-  __pid_t = pid_t = int
-*/
-
 void use_misc(), use_posix2(), use_xopen_extended();
 void get_login();
 void set_login();
@@ -153,25 +141,4 @@ void print_cpu_times(){
   printf("User CPU time of dead children: %li\n", t->tms_cutime);
   printf("System CPU time of dead children: %li\n", t->tms_cstime);
   free(t);
-
-
 }
-
-/*
-Structure describing CPU time used by a process and its children.
-struct tms
-  {
-    clock_t tms_utime;		User CPU time.
-    clock_t tms_stime;		System CPU time.
-
-    clock_t tms_cutime;		User CPU time of dead children.
-    clock_t tms_cstime;		System CPU time of dead children.
-  };
-
-   Store the CPU time used by this process and all its
-   dead children (and their dead children) in BUFFER.
-   Return the elapsed real time, or (clock_t) -1 for errors.
-   All times are in CLK_TCKths of a second.
-
-extern clock_t times (struct tms *__buffer) __THROW;
-*/
