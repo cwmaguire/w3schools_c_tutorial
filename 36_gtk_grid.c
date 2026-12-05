@@ -24,12 +24,12 @@ static void activate(GtkApplication *app, gpointer user_data){
   button = gtk_button_new_with_label("Button 2");
   g_signal_connect(button, "clicked", G_CALLBACK(print_hello), NULL);
 
-  gtk_grid_attach(GTK_GRID(grid), button, 1, 0, 1, 1);
+  gtk_grid_attach(GTK_GRID(grid), button, 2, 0, 1, 1);
 
   button = gtk_button_new_with_label("Quit");
   g_signal_connect_swapped(button, "clicked", G_CALLBACK(gtk_window_destroy), window);
 
-  gtk_grid_attach(GTK_GRID(grid), button, 0, 1, 2, 1);
+  gtk_grid_attach(GTK_GRID(grid), button, 1, 1, 1, 1);
 
   gtk_window_present(GTK_WINDOW(window));
 }
