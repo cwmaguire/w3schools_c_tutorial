@@ -28,6 +28,22 @@ static void activate(GtkApplication *app, gpointer user_data){
   g_signal_connect(button, "clicked", G_CALLBACK(print_hello), NULL);
 
   // we're passing window as a "data" field that will be passed to the callback
+  // "swapped" means we flip the widget and data params, so window is first ...
+  // If you cast properly, C can ignore a 2nd param, so the 2nd swapped param, the widget we register the call on,
+  // gets ignored.
+  // For me, as a beginner, this is very tricky C, relying on pointer and int types sharing registers.
+  // (In C, even if a value gets loaded in a register, your function doesn't have to use it reference it.)
+  //
+  // So, normal callback:
+  //
+  // static void my_callback(GtkWidget registered_widget, gpointer whatever_data_i_supplied)
+  //
+  // Swapped callback
+  //
+  // static void my_callback(gpointer whatever_data_i_supplied, GtkWidget registered_widget)
+  //
+  // I can actually cast a two-arg function to a one-arg function so that when my_callback/2 is called,
+  // only the first argument is used in the function.
   g_signal_connect_swapped(button, "clicked", G_CALLBACK(gtk_window_destroy), window);
 
   gtk_box_append(GTK_BOX(box), button);
