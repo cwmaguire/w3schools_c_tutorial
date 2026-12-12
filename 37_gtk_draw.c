@@ -1,24 +1,42 @@
 #include <gtk/gtk.h>
 
+/* - create a surface for the widget
+ * - create a drawing context on that surface
+ */
+
+// off-screen buffer 
 static cairo_surface_t *surface = NULL;
 
 static void clear_surface(void){
+  // drawing context
   cairo_t *cr;
 
+  // This is clearing our off-screen image buffer surface
   cr = cairo_create(surface);
 
-  cairo_set_source_rgb(cr, 1, 1, 1);
+  // Use an RGB source to paint on our off-screen buffer surface;
+  // the rgb is the source for the context andd the surface is the sink
+  // RGB are doubles between 0 and 1; default is black; values are clamped to 1
+  cairo_set_source_rgb(cr, 1, 1, 1); // white
   cairo_paint(cr);
 
   cairo_destroy(cr);
 }
 
+// Create a new surface on resize and destroy the old one
+//
+// Seems like we're guaranteed to have this run
+//
+// cb = "callback"
 static void resize_cb(GtkWidget *widget, int width, int height, gpointer data){
   if(surface){
     cairo_surface_destroy(surface);
     surface = NULL;
   }
+
+  // Wait, *if* the widget has a native surface?
   if(gtk_native_get_surface(gtk_widget_get_native(widget))){
+
     surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32,
                                          gtk_widget_get_width(widget),
                                          gtk_widget_get_height(widget));
@@ -26,17 +44,40 @@ static void resize_cb(GtkWidget *widget, int width, int height, gpointer data){
   }
 }
 
-static void draw_cb(GtkDrawingArea *drawing_area, cairo_t *cr, int width, int height, gpointer data){
+//static void draw_cb(GtkDrawingArea *drawing_area, cairo_t *cr, int width, int height, gpointer data){
+
+// If you're not using a variable, just don't name it
+// cb = "callback"
+static void draw_cb(GtkDrawingArea *, cairo_t *cr, int width, int height, gpointer data){
+
+  // cr is the *widget's* drawing context
+  //
+  // surface is *our* off-screen buffere
+
+  // tell the compiler we're not using these; I still want to keep the name for my own reference
+  (void)width;
+  (void)height;
+  (void)data;
+
+  // I think Gtk sets up the context for our widget
+
+  // set the source for what we should draw on the widget's context: we've
+  // already used our own off-screen context to draw on the surface, now we're
+  // telling the widget's context to use that as the source
   cairo_set_source_surface(cr, surface, 0, 0);
   cairo_paint(cr);
 }
 
 static void draw_brush(GtkWidget *widget, double x, double y){
+
+  // Create a off-screen buffer drawing context backed by the off-screen cairo image surface 
   cairo_t *cr;
   cr = cairo_create(surface);
   cairo_rectangle(cr, x - 3, y - 3, 6, 6);
   cairo_fill(cr);
   cairo_destroy(cr);
+
+
   gtk_widget_queue_draw(widget);
 }
 
@@ -92,6 +133,8 @@ static void activate(GtkApplication *app, gpointer user_data){
   gtk_frame_set_child(GTK_FRAME(frame), drawing_area);
   gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(drawing_area), draw_cb, NULL, NULL);
   g_signal_connect_after(drawing_area, "resize", G_CALLBACK(resize_cb), NULL);
+
+  //draw_square(
 
   drag = gtk_gesture_drag_new();
   gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(drag), GDK_BUTTON_PRIMARY);
