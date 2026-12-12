@@ -1,7 +1,7 @@
-#include <signal.h>
-#include <stdio.h>
-#include <unistd.h>
-#include <stdlib.h>
+#include <signal.h> // sigaction
+#include <stdio.h>  // printf
+#include <unistd.h> // sleep
+#include <stdlib.h> // malloc
 
 /*
  * The signal (SIGINT == 2) will automatically wake the process up from sleep
