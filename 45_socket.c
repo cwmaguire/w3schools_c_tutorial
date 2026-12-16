@@ -49,6 +49,7 @@ void server(int s, char path[108], struct sockaddr_un *a, pid_t child_pid){
   int b = bind(s, (struct sockaddr *) a, sizeof(struct sockaddr_un));
 
   printf("Bind: %d (result %d) - %d - %s\n", s, b, errno, strerror(errno));
+  errno = 0;
 
   char *buf = (char *) calloc(100, sizeof(char));
 
@@ -56,20 +57,29 @@ void server(int s, char path[108], struct sockaddr_un *a, pid_t child_pid){
   //printf("Read: %ld bytes - %d - %s\n", bytes, errno, strerror(errno));
 
   socklen_t sockaddr_size = sizeof(a);
-  ssize_t bytes = recvfrom(s,  buf, 100, 0, (struct sockaddr *) &a, &sockaddr_size);
-  printf("Recv: %ld bytes - %d - %s\n", bytes, errno, strerror(errno));
+
+  for(int i = 0; i < 5; i++){
+    ssize_t bytes = recvfrom(s,  buf, 100, 0, (struct sockaddr *) &a, &sockaddr_size);
+    printf("Recv %d: %ld bytes - %d - %s\n", i, bytes, errno, strerror(errno));
+    errno = 0;
+    sleep(1);
+  }
 
   close(s);
 
   printf("Close: %d - %s\n", errno, strerror(errno));
+  errno = 0;
 
   remove(path);
 
   printf("Remove: %d - %s\n", errno, strerror(errno));
-
-  waitpid(child_pid, NULL, 0);
+  errno = 0;
 
   printf("Wait: %d - %s\n", errno, strerror(errno));
+  errno = 0;
+
+  printf("Waiting for child pid %d\n", child_pid);
+  waitpid(child_pid, NULL, 0);
 
   return;
 }
@@ -85,10 +95,12 @@ void client(int s, char[108], struct sockaddr_un *a){
   connect(s, (struct sockaddr *) a, sizeof(struct sockaddr_un));
 
   printf("Connect: %d - %d - %s\n", s, errno, strerror(errno));
+  errno = 0;
 
   ssize_t bytes_sent = write(s, buf, strlen(buf));
 
   printf("Write: %ld bytes - %d - %s\n", bytes_sent, errno, strerror(errno));
+  errno = 0;
 
   return;
 }
